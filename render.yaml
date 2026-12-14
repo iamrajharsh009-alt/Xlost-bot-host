@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: lost-panel
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python3 Panel.py"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: HIDDEN_OWNER_ID
+        sync: false
+      - key: MAX_ACCOUNTS
+        sync: false
+      - key: ADMIN_USER
+        sync: false
+      - key: ADMIN_PASS
+        sync: false
+      - key: TOKENS
+        sync: false
+      - key: OWNER_ID
+        sync: false
