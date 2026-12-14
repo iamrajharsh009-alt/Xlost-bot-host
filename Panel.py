@@ -544,6 +544,73 @@ footer {
 .btnPill:hover {
   background: #263149;
 }
+
+
+/* boot / loading simulation */
+.boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(900px 500px at 50% 0%, #141c33 0%, #0b0d12 65%);
+  z-index: 30;
+  transition: opacity 0.25s ease;
+}
+
+.boot.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bootInner {
+  width: 100%;
+  max-width: 300px;
+  padding: 0 22px;
+  text-align: center;
+}
+
+.bootLogo {
+  font-size: 38px;
+  animation: bob 1.4s ease-in-out infinite;
+}
+
+.bootText {
+  margin: 8px 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bootBar {
+  height: 4px;
+  border-radius: 999px;
+  background: #182033;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.bootBar span {
+  display: block;
+  height: 100%;
+  width: 40%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2b4a8f, #5b8cff);
+  animation: slide 1.1s ease-in-out infinite;
+}
+
+.bootSkel {
+  display: grid;
+  gap: 8px;
+}
+
+@keyframes slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
 """
 
 PANEL_JS = """// LOST panel — login page
@@ -643,10 +710,23 @@ DASH_HTML = """<!doctype html>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>LOST — dashboard</title>
-    <link rel="stylesheet" href="/style.css?v=5" />
+    <link rel="stylesheet" href="/style.css?v=7" />
   </head>
   <body>
-    <div id="app">
+    <div class="boot" id="boot">
+      <div class="bootInner">
+        <div class="bootLogo">🕸️</div>
+        <p class="bootText">dashboard load ho raha hai…</p>
+        <div class="bootBar"><span></span></div>
+        <div class="bootSkel">
+          <div class="skel skel-row"></div>
+          <div class="skel skel-row"></div>
+          <div class="skel skel-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="app" hidden>
       <header class="top">
         <div class="brand">
           <span class="logo">🕸️</span>
@@ -698,46 +778,32 @@ DASH_HTML = """<!doctype html>
 
           <div class="row actions">
             <button class="btn primary" id="startBtn"><span>Start bots</span></button>
-            <button class="btn danger" id="stopBtn"><span>Stop bots</span></button>
           </div>
           <p class="msg" id="configMsg"></p>
         </section>
 
         <section class="card">
-          <h2>2 · Commands</h2>
-          <p class="hint">Tap a command to copy it, then send it in your group.</p>
-          <div class="cmds" id="cmdGrid">
-            <button class="cmd" data-cmd="!nc text1 | text2"><b>!nc</b><span>text1 | text2</span></button>
-            <button class="cmd" data-cmd="!kengnc "><b>!kengnc</b><span>target</span></button>
-            <button class="cmd" data-cmd="!lostnc "><b>!lostnc</b><span>target</span></button>
-            <button class="cmd" data-cmd="!dnc"><b>!dnc</b><span>stop nc</span></button>
-            <button class="cmd" data-cmd="!dlostnc"><b>!dlostnc</b><span>stop lost nc</span></button>
-            <button class="cmd" data-cmd="!spam "><b>!spam</b><span>text</span></button>
-            <button class="cmd" data-cmd="!kengspam "><b>!kengspam</b><span>target</span></button>
-            <button class="cmd" data-cmd="!lostspam "><b>!lostspam</b><span>target</span></button>
-            <button class="cmd" data-cmd="!dspam"><b>!dspam</b><span>stop spam</span></button>
-            <button class="cmd" data-cmd="!dlostspam"><b>!dlostspam</b><span>stop lost spam</span></button>
-            <button class="cmd" data-cmd="!raid "><b>!raid</b><span>reply + text</span></button>
-            <button class="cmd" data-cmd="!draid"><b>!draid</b><span>stop raid</span></button>
-            <button class="cmd" data-cmd="!nuke"><b>!nuke</b><span>stop this chat</span></button>
-            <button class="cmd" data-cmd="!dall"><b>!dall</b><span>stop all</span></button>
-            <button class="cmd" data-cmd="!upall"><b>!upall</b><span>promote bots</span></button>
-            <button class="cmd" data-cmd="!promote "><b>!promote</b><span>reply/id</span></button>
-            <button class="cmd" data-cmd="!demote "><b>!demote</b><span>reply/id</span></button>
-            <button class="cmd" data-cmd="!addsudo "><b>!addsudo</b><span>reply/id</span></button>
-            <button class="cmd" data-cmd="!delsudo "><b>!delsudo</b><span>reply/id</span></button>
-            <button class="cmd" data-cmd="!listsudo"><b>!listsudo</b><span>sudo list</span></button>
-            <button class="cmd" data-cmd="!status"><b>!status</b><span>full status</span></button>
-            <button class="cmd" data-cmd="!uptime"><b>!uptime</b><span>runtime</span></button>
-            <button class="cmd" data-cmd="!ping"><b>!ping</b><span>latency</span></button>
-            <button class="cmd" data-cmd="!link"><b>!link</b><span>this chat link</span></button>
-            <button class="cmd" data-cmd="!glink"><b>!glink</b><span>all links</span></button>
-            <button class="cmd" data-cmd="!help"><b>!help</b><span>command list</span></button>
+          <h2>2 · My bots</h2>
+          <p class="hint">Har bot ko alag se delete kar sakte ho.</p>
+          <div id="myBots" class="list">
+            <div class="skel skel-row"></div>
+            <div class="skel skel-row"></div>
           </div>
+          <div class="row actions mt">
+            <button class="btn" id="stopBotsBtn"><span>Stop bots</span></button>
+            <button class="btn danger" id="deleteAllBtn"><span>Delete all bots</span></button>
+          </div>
+          <p class="msg" id="botsMsg"></p>
         </section>
 
         <section class="card">
-          <h2>3 · Chats &amp; tasks</h2>
+          <h2>3 · Commands</h2>
+          <p class="hint">Alag page pe poora command list, tap karke copy karo.</p>
+          <a class="btn linkBtn" href="/commands">Open commands →</a>
+        </section>
+
+        <section class="card">
+          <h2>4 · Chats &amp; tasks</h2>
           <div id="chatList" class="list">
             <div class="skel skel-row"></div>
             <div class="skel skel-row"></div>
@@ -745,19 +811,22 @@ DASH_HTML = """<!doctype html>
         </section>
 
         <section class="card">
-          <h2>4 · Logs</h2>
+          <div class="cardHead">
+            <h2>5 · Logs</h2>
+            <button class="copy" id="clearLogsBtn">clear</button>
+          </div>
           <pre class="output tall" id="logs">loading…</pre>
         </section>
       </main>
 
       <footer>
-        <span>build 2025-12-14 · v5 · dashboard</span>
+        <span>build 2025-12-14 · v7 · dashboard</span>
         <span>commands run in the group where you send them</span>
       </footer>
     </div>
 
     <div class="toast" id="toast"></div>
-    <script src="/dash.js?v=5"></script>
+    <script src="/dash.js?v=7"></script>
   </body>
 </html>
 """
@@ -766,13 +835,17 @@ DASH_JS = """// LOST panel — dashboard page
 const $ = (id) => document.getElementById(id);
 
 const el = {
+  app: $("app"),
   logoutBtn: $("logoutBtn"),
   pillUser: $("pillUser"),
   tokens: $("tokens"),
   ownerId: $("ownerId"),
   saveBtn: $("saveBtn"),
   startBtn: $("startBtn"),
-  stopBtn: $("stopBtn"),
+  stopBotsBtn: $("stopBotsBtn"),
+  deleteAllBtn: $("deleteAllBtn"),
+  botsMsg: $("botsMsg"),
+  myBots: $("myBots"),
   configMsg: $("configMsg"),
   pillState: $("pillState"),
   headline: $("headline"),
@@ -783,8 +856,9 @@ const el = {
   botList: $("botList"),
   chatList: $("chatList"),
   logs: $("logs"),
+  clearLogsBtn: $("clearLogsBtn"),
+  boot: $("boot"),
   toast: $("toast"),
-  cmdGrid: $("cmdGrid"),
 };
 let mode = "login";
 let timer = null;
@@ -949,8 +1023,9 @@ function renderState(state) {
   }
 
   renderBots(state);
+  renderMyBots(state);
   renderChats(state);
-  el.logs.textContent = state.logs.length ? state.logs.join("\\\\n") : "—";
+  el.logs.textContent = state.logs.length ? state.logs.join("\\\\\\\\\\\\\\\\n") : "—";
   el.syncDot.className = "sync " + (state.running ? "live" : "off");
 }
 
@@ -959,12 +1034,23 @@ function goLogin() {
   window.location.href = "/";
 }
 
+const bootStart = Date.now();
+
 async function refresh() {
   el.syncDot.className = "sync loading";
   try {
     const state = await api("/api/state");
     if (!timer) timer = setInterval(refresh, 4000);
     renderState(state);
+
+    // pehli baar: loading simulation poora hone do, phir dashboard kholo
+    const waited = Date.now() - bootStart;
+    if (el.boot && el.boot.style.display !== "none") {
+      setTimeout(() => {
+        el.app.hidden = false;
+        hideBoot();
+      }, Math.max(0, 900 - waited));
+    }
   } catch (err) {
     if (err.unauthorised) {
       goLogin();
@@ -982,13 +1068,23 @@ el.logoutBtn.addEventListener("click", async () => {
   goLogin();
 });
 
-el.cmdGrid.addEventListener("click", async (event) => {
-  const btn = event.target.closest(".cmd");
-  if (!btn) return;
-  const value = btn.dataset.cmd || "";
-  const ok = await copyText(value);
-  toast(ok ? "copied: " + value.trim() : "copy failed — long press the command");
+el.clearLogsBtn.addEventListener("click", async () => {
+  try {
+    await api("/api/logs/clear", { method: "POST", body: "{}" });
+    el.logs.textContent = "—";
+    toast("logs cleared");
+  } catch (err) {
+    toast(err.message);
+  }
 });
+
+function hideBoot() {
+  if (!el.boot || el.boot.classList.contains("hide")) return;
+  el.boot.classList.add("hide");
+  setTimeout(() => {
+    if (el.boot) el.boot.style.display = "none";
+  }, 260);
+}
 
 el.saveBtn.addEventListener("click", async () => {
   setBusy(el.saveBtn, true);
@@ -1022,21 +1118,200 @@ el.startBtn.addEventListener("click", async () => {
   }
 });
 
-el.stopBtn.addEventListener("click", async () => {
-  setBusy(el.stopBtn, true);
-  say("stopping…");
+function botsSay(text, kind) {
+  el.botsMsg.textContent = text || "";
+  el.botsMsg.className = "msg" + (kind ? " " + kind : "");
+}
+
+function renderMyBots(state) {
+  el.myBots.textContent = "";
+  if (!state.tokens.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Koi bot nahi. Setup me tokens daalo.";
+    el.myBots.append(p);
+    return;
+  }
+
+  state.tokens.forEach((bot, i) => {
+    const row = document.createElement("div");
+    row.className = "item";
+
+    const left = document.createElement("div");
+    const title = document.createElement("div");
+    title.className = "title";
+    title.textContent = "#" + (i + 1) + " " + (bot.username ? "@" + bot.username : "not started");
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = "id " + bot.id;
+    left.append(title, meta);
+
+    const del = document.createElement("button");
+    del.className = "btn small danger";
+    del.textContent = "delete";
+    del.addEventListener("click", () => deleteBot(i + 1));
+
+    row.append(left, del);
+    el.myBots.append(row);
+  });
+}
+
+async function deleteBot(index) {
+  botsSay("deleting bot #" + index + "…");
   try {
-    await api("/api/stop", { method: "POST", body: "{}" });
-    say("all bots stopped", "ok");
+    await api("/api/bots/delete", { method: "POST", body: JSON.stringify({ index }) });
+    botsSay("bot #" + index + " deleted", "ok");
     await refresh();
   } catch (err) {
-    say(err.message, "bad");
-  } finally {
-    setBusy(el.stopBtn, false);
+    botsSay(err.message, "bad");
   }
-});
+}
+
+async function stopBots() {
+  setBusy(el.stopBotsBtn, true);
+  botsSay("stopping…");
+  try {
+    await api("/api/stop", { method: "POST", body: "{}" });
+    botsSay("all bots stopped", "ok");
+    await refresh();
+  } catch (err) {
+    botsSay(err.message, "bad");
+  } finally {
+    setBusy(el.stopBotsBtn, false);
+  }
+}
+
+async function deleteAllBots() {
+  if (!confirm("Saare bots delete karein? Tokens bhi hat jayenge.")) return;
+  setBusy(el.deleteAllBtn, true);
+  botsSay("deleting all…");
+  try {
+    await api("/api/bots/delete-all", { method: "POST", body: "{}" });
+    botsSay("all bots deleted", "ok");
+    await refresh();
+  } catch (err) {
+    botsSay(err.message, "bad");
+  } finally {
+    setBusy(el.deleteAllBtn, false);
+  }
+}
+
+el.stopBotsBtn.addEventListener("click", stopBots);
+el.deleteAllBtn.addEventListener("click", deleteAllBots);
 
 refresh();
+"""
+
+CMD_HTML = """<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LOST — commands</title>
+    <link rel="stylesheet" href="/style.css?v=6" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="logo">🕸️</span>
+        <div>
+          <h1>COMMANDS</h1>
+          <p class="sub">tap to copy · group me bhejo</p>
+        </div>
+      </div>
+      <div class="pills">
+        <a class="pill btnPill" href="/dashboard">← dashboard</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+          <h2>All commands</h2>
+          <p class="hint">Tap a command to copy it, then send it in your group.</p>
+          <div class="cmds" id="cmdGrid">
+            <button class="cmd" data-cmd="!nc text1 | text2"><b>!nc</b><span>text1 | text2</span></button>
+            <button class="cmd" data-cmd="!kengnc "><b>!kengnc</b><span>target</span></button>
+            <button class="cmd" data-cmd="!lostnc "><b>!lostnc</b><span>target</span></button>
+            <button class="cmd" data-cmd="!dnc"><b>!dnc</b><span>stop nc</span></button>
+            <button class="cmd" data-cmd="!dlostnc"><b>!dlostnc</b><span>stop lost nc</span></button>
+            <button class="cmd" data-cmd="!spam "><b>!spam</b><span>text</span></button>
+            <button class="cmd" data-cmd="!kengspam "><b>!kengspam</b><span>target</span></button>
+            <button class="cmd" data-cmd="!lostspam "><b>!lostspam</b><span>target</span></button>
+            <button class="cmd" data-cmd="!dspam"><b>!dspam</b><span>stop spam</span></button>
+            <button class="cmd" data-cmd="!dlostspam"><b>!dlostspam</b><span>stop lost spam</span></button>
+            <button class="cmd" data-cmd="!raid "><b>!raid</b><span>reply + text</span></button>
+            <button class="cmd" data-cmd="!draid"><b>!draid</b><span>stop raid</span></button>
+            <button class="cmd" data-cmd="!nuke"><b>!nuke</b><span>stop this chat</span></button>
+            <button class="cmd" data-cmd="!dall"><b>!dall</b><span>stop all</span></button>
+            <button class="cmd" data-cmd="!upall"><b>!upall</b><span>promote bots</span></button>
+            <button class="cmd" data-cmd="!promote "><b>!promote</b><span>reply/id</span></button>
+            <button class="cmd" data-cmd="!demote "><b>!demote</b><span>reply/id</span></button>
+            <button class="cmd" data-cmd="!addsudo "><b>!addsudo</b><span>reply/id</span></button>
+            <button class="cmd" data-cmd="!delsudo "><b>!delsudo</b><span>reply/id</span></button>
+            <button class="cmd" data-cmd="!listsudo"><b>!listsudo</b><span>sudo list</span></button>
+            <button class="cmd" data-cmd="!status"><b>!status</b><span>full status</span></button>
+            <button class="cmd" data-cmd="!uptime"><b>!uptime</b><span>runtime</span></button>
+            <button class="cmd" data-cmd="!ping"><b>!ping</b><span>latency</span></button>
+            <button class="cmd" data-cmd="!link"><b>!link</b><span>this chat link</span></button>
+            <button class="cmd" data-cmd="!glink"><b>!glink</b><span>all links</span></button>
+            <button class="cmd" data-cmd="!help"><b>!help</b><span>command list</span></button>
+          </div>
+      </section>
+
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <footer>
+      <span>build 2025-12-14 · v6</span>
+      <span>commands sirf group/channel me chalte hain</span>
+    </footer>
+
+    <script src="/commands.js?v=6"></script>
+  </body>
+</html>
+"""
+
+CMD_JS = """// LOST panel — commands page
+const grid = document.getElementById("cmdGrid");
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+
+function toast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1400);
+}
+
+async function copyText(value) {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch (err) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = value;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (err) {
+    return false;
+  }
+}
+
+grid.addEventListener("click", async (event) => {
+  const btn = event.target.closest(".cmd");
+  if (!btn) return;
+  const value = btn.dataset.cmd || "";
+  const ok = await copyText(value);
+  toast(ok ? "copied: " + value.trim() : "copy failed — long press the command");
+});
 """
 
 ASSETS = {
@@ -1047,6 +1322,9 @@ ASSETS = {
     "/style.css": ("text/css; charset=utf-8", PANEL_CSS),
     "/app.js": ("text/javascript; charset=utf-8", PANEL_JS),
     "/dash.js": ("text/javascript; charset=utf-8", DASH_JS),
+    "/commands": ("text/html; charset=utf-8", CMD_HTML),
+    "/commands.html": ("text/html; charset=utf-8", CMD_HTML),
+    "/commands.js": ("text/javascript; charset=utf-8", CMD_JS),
 }
 
 # ── storage ───────────────────────────────────────────────────────────────
@@ -1853,6 +2131,14 @@ def public_state(acct):
             }
             for entry in acct.bots
         ],
+        "tokens": [
+            {
+                "index": i + 1,
+                "username": (acct.bots[i].info.get("username", "") if i < len(acct.bots) else ""),
+                "id": (acct.bots[i].info.get("id", 0) if i < len(acct.bots) else 0),
+            }
+            for i in range(len(acct.tokens))
+        ],
         "chats": [
             {
                 "id": cid,
@@ -1935,7 +2221,7 @@ class Panel(BaseHTTPRequestHandler):
                 return
             return self._send(200, PANEL_HTML, "text/html; charset=utf-8")
 
-        if path in ("/dashboard", "/dashboard.html") and not self._account():
+        if path in ("/dashboard", "/dashboard.html", "/commands", "/commands.html") and not self._account():
             self.send_response(302)
             self.send_header("Location", "/")
             self.send_header("Content-Length", "0")
@@ -2026,6 +2312,28 @@ class Panel(BaseHTTPRequestHandler):
 
         if path == "/api/stop":
             return self._json(200, stop_bots(acct))
+
+        if path == "/api/logs/clear":
+            acct.logs = []
+            return self._json(200, {"ok": True})
+
+        if path == "/api/bots/delete":
+            body = self._body()
+            index = int(body.get("index") or 0)
+            if index < 1 or index > len(acct.tokens):
+                return self._json(400, {"ok": False, "error": "No such bot."})
+            stop_bots(acct)
+            del acct.tokens[index - 1]
+            acct.save_state()
+            acct.log(f"bot #{index} deleted")
+            return self._json(200, {"ok": True, "tokens": len(acct.tokens)})
+
+        if path == "/api/bots/delete-all":
+            stop_bots(acct)
+            acct.tokens = []
+            acct.save_state()
+            acct.log("all bots deleted")
+            return self._json(200, {"ok": True, "tokens": 0})
 
         return self._json(404, {"ok": False, "error": "not found"})
 
